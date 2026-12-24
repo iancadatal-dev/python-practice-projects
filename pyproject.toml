@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task-tracker-cli"
+version = "1.0.1"
+dependencies = [
+    "rich"
+]
+
+[project.scripts]
+tracker = "console.console:main"
+
+[tool.setuptools.packages.find]
+include = ["console*", "tasks*"]
+exclude = ["database*"]
