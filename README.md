@@ -1,71 +1,75 @@
 # Task Tracker CLI
 
-A lightweight, modular command-line task tracker built with Python's standard library and [`rich`](https://github.com/Textualize/rich) for styled terminal tables and colored feedback. Tasks are persisted locally in a JSON file so your list stays saved between sessions.
+A modular command-line task tracker built in Python using the `rich` library for clean tables, panels, and color-coded status messages. Tasks are saved locally in JSON format.
 
 ## Features
 
-- **Add, Update, & Delete Tasks** — Full CRUD operations with automatic ID generation and timestamps (`created_at` and `updated_at`).
-- **Status Tracking** — Mark tasks as `todo`, `in-progress`, or `done` (case-insensitive) with custom colored confirmation messages.
-- **Filterable Listing** — View all tasks or filter by status inside formatted `rich` tables.
-- **Input Validation** — Rejects empty descriptions, invalid statuses, and non-existent task IDs with clear error messages.
-- **Safe JSON Persistence** — Automatically creates the `database/` folder and `tasks.json` file, handling missing or corrupted files gracefully.
-- **Clean Architecture** — Strict separation of concerns across `storage`, `tracker`, and `console` modules.
+- Add, update, list, view details, search, and delete tasks
+- Track task status (`todo`, `in-progress`, `done`) and priority (`low`, `medium`, `high`)
+- Set due dates (`YYYY-MM-DD`) with automatic **Days left** calculation (`Overdue`, `Completed`, or countdown)
+- Sort tasks by ID, due date (tasks without due dates always stay at the bottom), status, or priority in ascending or descending order
+- View task statistics (counts and completion rate)
+- Bulk clear all tasks or clear by status with confirmation prompts
+- Local JSON persistence in `database/tasks.json`
+- Unit test suite covering constants, storage, tracker logic, and CLI output
 
 ## Project Structure
 
 ```text
 task_tracker/
 ├── console/
-│   ├── __init__.py
-│   └── console.py       # CLI routing (match/case), Rich tables & user messages
+│   ├── console.py       # CLI routing and Rich display functions
+│   └── constants.py     # Styles, messages, and help command table
 ├── tasks/
-│   ├── __init__.py
-│   ├── storage.py       # Path-safe JSON file loading and saving
-│   └── tracker.py       # Pure business logic, validation & task management
+│   ├── tracker.py       # Core task logic and validation helpers
+│   └── storage.py       # JSON load and save handlers
 ├── database/
-│   └── tasks.json       # Auto-created local JSON storage
-├── pyproject.toml       # Package metadata & CLI entry point
+│   └── tasks.json       # Auto-created local task storage
+├── tests/
+│   └── tests.py         # Unit tests
 └── README.md
 ```
 
-## Installation
+## Setup
 
-1. **Clone the repository and navigate into the project folder:**
+1. Clone the repository:
    ```bash
-   git clone <your-repo-url>
-   cd task_tracker
+   git clone https://github.com/iancadatal-dev/python-practice-projects.git
+   cd python-practice-projects/task-tracker-cli
    ```
 
-2. **Create and activate a virtual environment (recommended):**
-   ```bash
-   python -m venv venv
-   # Windows (PowerShell)
-   .\venv\Scripts\Activate.ps1
-   # macOS / Linux
-   source venv/bin/activate
-   ```
-
-3. **Install dependencies and register the CLI command:**
+2. Install dependencies:
    ```bash
    pip install rich
+   ```
+
+3. Install the CLI in editable mode (if using `pyproject.toml`):
+   ```bash
    pip install -e .
    ```
 
-## Usage
+## Commands
 
-Once installed, run `tracker` from any directory:
+| Command | Arguments | Example |
+| :--- | :--- | :--- |
+| `tracker -add` \| `-a` | `"<description>" [low \| medium \| high]` | `tracker -add "Buy groceries" high` |
+| `tracker -update` \| `-u` | `<id> "<new description>"` | `tracker -update 1 "Buy milk"` |
+| `tracker -list` \| `-ls` | `[todo \| in-progress \| done]` | `tracker -ls todo` |
+| `tracker -show` \| `-s` | `<id>` | `tracker -show 1` |
+| `tracker -find` \| `-f` | `"<keyword>"` | `tracker -find "milk"` |
+| `tracker -del` \| `-d` | `<id>` | `tracker -del 1` |
+| `tracker -clear` \| `-c` | `<all \| todo \| in-progress \| done>` | `tracker -clear done` |
+| `tracker -status` \| `-st` | `<id> <todo \| in-progress \| done>` | `tracker -status 1 done` |
+| `tracker -priority` \| `-p` | `<id> <low \| medium \| high>` | `tracker -priority 1 high` |
+| `tracker -due` | `<id> <YYYY-MM-DD>` | `tracker -due 1 2026-12-31` |
+| `tracker -sort` | `<id \| due \| cat \| prio> [-r]` | `tracker -sort due -r` |
+| `tracker -stats` | — | `tracker -stats` |
+| `tracker -help` \| `-h` | — | `tracker -help` |
 
-| Command | Arguments | Example | Description |
-| :--- | :--- | :--- | :--- |
-| `tracker add` | `"<description>"` | `tracker add "Buy groceries"` | Adds a new task with status `todo`. |
-| `tracker update` | `<id> "<new description>"` | `tracker update 1 "Buy milk and bread"` | Updates an existing task's description. |
-| `tracker mark` | `<id> <todo \| in-progress \| done>` | `tracker mark 1 in-progress` | Changes a task's status and updates its timestamp. |
-| `tracker list` | `[todo \| in-progress \| done]` | `tracker list done` | Displays all tasks, or filters by status. |
-| `tracker delete` | `<id>` | `tracker delete 1` | Deletes a task by its ID. |
-| `tracker help` | — | `tracker help` | Displays the formatted commands table. |
+## Running Unit Tests
 
-## Tech Stack
+Run all unit tests from the project root:
 
-- **Python 3.10+** (uses `match / case` pattern matching and modern type hints)
-- **Standard Library:** `json`, `pathlib`, `datetime`, `sys`, `typing`
-- **Terminal UI:** [`rich`](https://github.com/Textualize/rich)
+```bash
+python -m unittest discover -s tests -v
+```
